@@ -5,16 +5,21 @@ rebuilt here from the position of each character on the page.
 """
 
 import ctypes
+import io
 import unicodedata
 from dataclasses import dataclass
 from itertools import pairwise
 from statistics import median
+from threading import Lock
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
+from PIL import Image
 
 MEDIA_TYPES = {b"%PDF": "application/pdf", b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg"}
 MAX_PAGES = 10
+PAGE_WIDTH, MAX_PAGE_HEIGHT = 1200, 3000  # pixels in the picture shown to the reviewer
+PDFIUM = Lock()  # PDFium must not run in two threads at once
 
 
 class UnreadableDocument(ValueError):
@@ -39,7 +44,32 @@ def read_document(data: bytes) -> Document:
     return Document(data, media_type, _pdf_lines(data) if media_type == "application/pdf" else ())
 
 
+def pdf_picture(data: bytes) -> bytes:
+    """All pages as one PNG. Browsers place their own PDF viewer unpredictably inside a page."""
+    with PDFIUM:
+        pdf = pdfium.PdfDocument(data)
+        try:
+            pages = [page.render(scale=min(PAGE_WIDTH / page.get_width(), MAX_PAGE_HEIGHT / page.get_height()))
+                     .to_pil().convert("RGB") for page in pdf]
+        finally:
+            pdf.close()
+    gap = 16
+    picture = Image.new("RGB", (max(p.width for p in pages), sum(p.height + gap for p in pages) - gap), "#e4e9ed")
+    top = 0
+    for page in pages:
+        picture.paste(page, (0, top))
+        top += page.height + gap
+    output = io.BytesIO()
+    picture.save(output, "PNG")
+    return output.getvalue()
+
+
 def _pdf_lines(data: bytes) -> tuple[str, ...]:
+    with PDFIUM:
+        return _read_pdf(data)
+
+
+def _read_pdf(data: bytes) -> tuple[str, ...]:
     try:
         pdf = pdfium.PdfDocument(data)
     except pdfium.PdfiumError as exc:

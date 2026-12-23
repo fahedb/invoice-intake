@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse
 from app.checks import check
 from app.extractor import ClaudeExtractor, DemoExtractor, ExtractionFailed
 from app.models import Review
-from app.reader import UnreadableDocument, read_document
+from app.reader import UnreadableDocument, pdf_picture, read_document
 from app.store import NotAllowed, Store
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +87,16 @@ def document(request: Request, invoice_id: int) -> Response:
     row = request.app.state.store.file(invoice_id)
     if row is None:
         raise HTTPException(404, "No such invoice.")
+    return Response(row["document"], media_type=row["media_type"], headers={"X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/invoices/{invoice_id}/picture", dependencies=Protected)
+def picture(request: Request, invoice_id: int) -> Response:
+    row = request.app.state.store.file(invoice_id)
+    if row is None:
+        raise HTTPException(404, "No such invoice.")
+    if row["media_type"] == "application/pdf":
+        row = {"document": pdf_picture(row["document"]), "media_type": "image/png"}
     return Response(row["document"], media_type=row["media_type"], headers={"X-Content-Type-Options": "nosniff"})
 
 
