@@ -4,7 +4,9 @@ Turns invoices in Hebrew, Arabic and English into checked database records. Clea
 
 Personal project. All sample invoices and companies are invented.
 
-[Watch the one-minute demo](docs/demo.mp4): four invoices go through n8n and Claude, and one is corrected by a person.
+One-minute demo: four invoices go through n8n and Claude, and a person corrects one of them. ([Download the video](docs/demo.mp4))
+
+https://github.com/user-attachments/assets/7b533b4e-a883-4085-84d1-bebab96965ba
 
 ![Review page: a wrong total is flagged beside the original invoice](docs/review.png)
 
