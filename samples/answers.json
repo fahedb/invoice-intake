@@ -1,0 +1,172 @@
+{
+ "he-office-supplies.pdf": {
+  "supplier_name": {
+   "value": "אור הדפסות בע\"מ",
+   "quote": "אור הדפסות בע\"מ"
+  },
+  "supplier_tax_id": {
+   "value": "000000018",
+   "quote": "ח.פ.: 000000018"
+  },
+  "invoice_number": {
+   "value": "2026-1042",
+   "quote": "מספר חשבונית: 2026-1042"
+  },
+  "issue_date": {
+   "value": "2026-12-03",
+   "quote": "תאריך: 03/12/2026"
+  },
+  "currency": {
+   "value": "ILS",
+   "quote": "סה\"כ לתשלום: ₪1,180.00"
+  },
+  "subtotal": {
+   "value": "1000.00",
+   "quote": "סכום לפני מע\"מ: ₪1,000.00"
+  },
+  "vat_amount": {
+   "value": "180.00",
+   "quote": "מע\"מ 18%: ₪180.00"
+  },
+  "total": {
+   "value": "1180.00",
+   "quote": "סה\"כ לתשלום: ₪1,180.00"
+  }
+ },
+ "he-scan.png": {
+  "supplier_name": {
+   "value": "אור הדפסות בע\"מ",
+   "quote": "אור הדפסות בע\"מ"
+  },
+  "supplier_tax_id": {
+   "value": "000000018",
+   "quote": "ח.פ.: 000000018"
+  },
+  "invoice_number": {
+   "value": "2026-1042",
+   "quote": "מספר חשבונית: 2026-1042"
+  },
+  "issue_date": {
+   "value": "2026-12-03",
+   "quote": "תאריך: 03/12/2026"
+  },
+  "currency": {
+   "value": "ILS",
+   "quote": "סה\"כ לתשלום: ₪1,180.00"
+  },
+  "subtotal": {
+   "value": "1000.00",
+   "quote": "סכום לפני מע\"מ: ₪1,000.00"
+  },
+  "vat_amount": {
+   "value": "180.00",
+   "quote": "מע\"מ 18%: ₪180.00"
+  },
+  "total": {
+   "value": "1180.00",
+   "quote": "סה\"כ לתשלום: ₪1,180.00"
+  }
+ },
+ "ar-catering.pdf": {
+  "supplier_name": {
+   "value": "مطبخ الزيتون",
+   "quote": "مطبخ الزيتون"
+  },
+  "supplier_tax_id": {
+   "value": "000000026",
+   "quote": "رقم المشغل: 000000026"
+  },
+  "invoice_number": {
+   "value": "307",
+   "quote": "رقم الفاتورة: ٣٠٧"
+  },
+  "issue_date": {
+   "value": "2026-12-15",
+   "quote": "التاريخ: ١٥/١٢/٢٠٢٦"
+  },
+  "currency": {
+   "value": "ILS",
+   "quote": "المبلغ الإجمالي: ₪٢٬٣٦٠٫٠٠"
+  },
+  "subtotal": {
+   "value": "2000.00",
+   "quote": "المبلغ قبل الضريبة: ₪٢٬٠٠٠٫٠٠"
+  },
+  "vat_amount": {
+   "value": "360.00",
+   "quote": "ضريبة القيمة المضافة 18%: ₪٣٦٠٫٠٠"
+  },
+  "total": {
+   "value": "2360.00",
+   "quote": "المبلغ الإجمالي: ₪٢٬٣٦٠٫٠٠"
+  }
+ },
+ "en-hosting.pdf": {
+  "supplier_name": {
+   "value": "Northwind Hosting Ltd",
+   "quote": "Northwind Hosting Ltd"
+  },
+  "supplier_tax_id": {
+   "value": "000000034",
+   "quote": "Tax ID: 000000034"
+  },
+  "invoice_number": {
+   "value": "INV-7781",
+   "quote": "Invoice number: INV-7781"
+  },
+  "issue_date": {
+   "value": "2026-12-18",
+   "quote": "Date: 18 December 2026"
+  },
+  "currency": {
+   "value": "USD",
+   "quote": "Total due: $531.00"
+  },
+  "subtotal": {
+   "value": "450.00",
+   "quote": "Subtotal: $450.00"
+  },
+  "vat_amount": {
+   "value": "81.00",
+   "quote": "VAT 18%: $81.00"
+  },
+  "total": {
+   "value": "531.00",
+   "quote": "Total due: $531.00"
+  }
+ },
+ "he-wrong-total.pdf": {
+  "supplier_name": {
+   "value": "מוסך הגלגל",
+   "quote": "מוסך הגלגל"
+  },
+  "supplier_tax_id": {
+   "value": "000000042",
+   "quote": "ח.פ.: 000000042"
+  },
+  "invoice_number": {
+   "value": "5519",
+   "quote": "מספר חשבונית: 5519"
+  },
+  "issue_date": {
+   "value": "2026-12-10",
+   "quote": "תאריך: 10/12/2026"
+  },
+  "currency": {
+   "value": "ILS",
+   "quote": "סה\"כ לתשלום: ₪780.00"
+  },
+  "subtotal": {
+   "value": "600.00",
+   "quote": "סכום לפני מע\"מ: ₪600.00"
+  },
+  "vat_amount": {
+   "value": "108.00",
+   "quote": "מע\"מ 18%: ₪108.00"
+  },
+  "total": {
+   "value": "780.00",
+   "quote": "סה\"כ לתשלום: ₪780.00"
+  }
+ }
+}

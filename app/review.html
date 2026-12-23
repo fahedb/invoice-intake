@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice review</title>
+<style>
+:root { --ink:#17212b; --soft:#5b6976; --line:#d9e0e6; --bg:#f4f6f8; --card:#fff; --accent:#0b5c6b; --warn:#8f3d00; --warn-bg:#fff1e3; --ok:#1b6b3a; }
+* { box-sizing:border-box }
+body { margin:0; font:15px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg) }
+header { display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:14px 22px; background:var(--card); border-bottom:1px solid var(--line) }
+h1 { font-size:18px; margin:0 auto 0 0 }
+h2 { font-size:19px; margin:0 0 4px }
+main { display:grid; grid-template-columns:300px minmax(320px,1fr) minmax(0,1.2fr); height:calc(100vh - 65px) }
+section { overflow:auto; padding:18px 22px; border-inline-end:1px solid var(--line) }
+#list { padding:0; background:var(--card) }
+button, input, select { font:inherit; color:inherit; border:1px solid #b6c1ca; border-radius:6px; padding:7px 11px; background:#fff }
+button { cursor:pointer } button.main { background:var(--accent); border-color:var(--accent); color:#fff }
+:focus-visible { outline:3px solid #63b3c4; outline-offset:1px }
+.item { display:block; width:100%; text-align:start; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:12px 18px }
+.item[aria-current=true] { background:#e6f1f3 }
+.item b { display:block } .item span, .soft { color:var(--soft); font-size:13px }
+.status { font-weight:600 } .approved { color:var(--ok) } .needs_review { color:var(--warn) } .rejected { color:var(--soft) }
+label { display:block; margin-top:13px; font-weight:600; font-size:14px } label input { display:block; width:100%; margin-top:3px; font-weight:400 }
+.flag input { border-color:var(--warn); background:var(--warn-bg) } .why { color:var(--warn); font-size:13px; font-weight:400 }
+.notice { background:var(--warn-bg); color:var(--warn); border-radius:6px; padding:9px 12px; margin:12px 0 }
+.actions { display:flex; gap:10px; margin:20px 0 }
+#doc { padding:0; background:#e4e9ed } #doc iframe { width:100%; height:100%; border:0 } #doc img { width:100% }
+.empty { padding:24px; color:var(--soft) }
+@media (max-width:1000px) { main { display:block; height:auto } #doc { height:80vh } section { border-bottom:1px solid var(--line) } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Invoice review</h1>
+  <select id="filter" aria-label="Status">
+    <option value="needs_review">Needs review</option><option value="approved">Approved</option>
+    <option value="rejected">Rejected</option><option value="">All</option>
+  </select>
+  <input id="key" type="password" placeholder="Access key" aria-label="Access key" autocomplete="off">
+  <button id="load">Load</button>
+</header>
+<main>
+  <section id="list"><p class="empty">Enter the access key to load invoices.</p></section>
+  <section id="detail"><p class="empty">Choose an invoice.</p></section>
+  <section id="doc"></section>
+</main>
+<script>
+const LABELS = { supplier_name:"Supplier", supplier_tax_id:"Tax ID", invoice_number:"Invoice number", issue_date:"Date",
+  currency:"Currency", subtotal:"Before VAT", vat_amount:"VAT", total:"Total" };
+const STATUS = { approved:"Approved", needs_review:"Needs review", rejected:"Rejected" };
+const $ = id => document.getElementById(id);
+let rows = [], current = null, fileUrl = null;
+
+// Text from documents is only ever set as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(c => c != null));
+  return node;
+}
+async function api(path, options = {}) {
+  const response = await fetch(path, { ...options, headers: { "X-API-Key": $("key").value, ...options.headers } });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.detail === "string" ? body.detail : "Check the values and try again.");
+  }
+  return response;
+}
+async function load(keep) {
+  const status = $("filter").value;
+  try {
+    rows = await (await api("/invoices?limit=200" + (status ? "&status=" + status : ""))).json();
+  } catch (error) {
+    $("list").replaceChildren(el("p", { className:"empty", textContent:error.message }));
+    return;
+  }
+  $("list").replaceChildren(...(rows.length ? rows.map(item) : [el("p", { className:"empty", textContent:"Nothing here." })]));
+  if (!keep) open(rows[0] ?? null);
+}
+function item(row) {
+  const button = el("button", { className:"item", onclick:() => open(row) },
+    el("b", { dir:"auto", textContent:row.supplier_name ?? row.filename }),
+    el("span", { textContent:`${row.total ?? "?"} ${row.currency ?? ""}  ` }),
+    el("span", { className:"status " + row.status, textContent:STATUS[row.status] }));
+  button.dataset.id = row.id;
+  return button;
+}
+async function open(row, message) {
+  current = row;
+  document.querySelectorAll(".item").forEach(b => b.setAttribute("aria-current", row && b.dataset.id == row.id));
+  $("doc").replaceChildren();
+  if (!row) { $("detail").replaceChildren(el("p", { className:"empty", textContent:message ?? "Choose an invoice." })); return; }
+  const editable = row.status === "needs_review";
+  const general = editable ? row.problems.filter(p => !LABELS[p.field]) : [];
+  const form = el("form", { onsubmit:e => { e.preventDefault(); decide("approve"); } },
+    ...Object.entries(LABELS).map(([field, text]) => {
+      const why = editable ? row.problems.filter(p => p.field === field) : [];
+      return el("label", { className:why.length ? "flag" : "" }, text,
+        el("input", { name:field, value:row[field] ?? "", dir:"auto", disabled:!editable, type:field === "issue_date" ? "date" : "text" }),
+        ...why.map(p => el("span", { className:"why", textContent:p.message + " " })));
+    }),
+    editable ? el("label", {}, "Note", el("input", { name:"note", dir:"auto" })) : null,
+    editable ? el("div", { className:"actions" },
+      el("button", { className:"main", textContent:"Approve" }),
+      el("button", { type:"button", textContent:"Reject", onclick:() => decide("reject") })) : null);
+  $("detail").replaceChildren(
+    el("h2", { dir:"auto", textContent:row.supplier_name ?? row.filename }),
+    el("div", { className:"soft", textContent:`${row.filename}, read by ${row.source}` }),
+    el("div", { className:"status " + row.status, textContent:STATUS[row.status] }),
+    ...general.map(p => el("p", { className:"notice", textContent:p.message })),
+    el("p", { id:"error", className:"notice", hidden:true, role:"alert" }), form,
+    ...(!editable && row.problems.length ? [el("p", { className:"soft", textContent:"Flagged before review: " + row.problems.map(p => p.message).join(" ") })] : []),
+    ...(row.review_note ? [el("p", { dir:"auto", textContent:"Note: " + row.review_note })] : []));
+  const blob = await (await api(`/invoices/${row.id}/document`)).blob();
+  if (current !== row) return;
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(blob);
+  $("doc").replaceChildren(blob.type === "application/pdf"
+    ? el("iframe", { src:fileUrl + "#toolbar=0&view=FitH", title:"Original document" }) : el("img", { src:fileUrl, alt:"Original document" }));
+}
+async function decide(decision) {
+  const form = $("detail").querySelector("form"), corrections = {};
+  for (const field of Object.keys(LABELS)) {
+    const value = form.elements[field].value.trim();
+    if (value && value !== String(current[field] ?? "")) corrections[field] = value;
+  }
+  try {
+    await api(`/invoices/${current.id}/review`, { method:"POST", headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ decision, corrections, note:form.elements.note.value }) });
+  } catch (error) {
+    Object.assign($("error"), { textContent:error.message, hidden:false });
+    return;
+  }
+  await load();
+}
+$("load").onclick = () => load();
+$("filter").onchange = () => load();
+$("key").onkeydown = e => { if (e.key === "Enter") load(); };
+</script>
+</body>
+</html>

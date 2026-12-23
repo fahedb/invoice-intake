@@ -1,0 +1,82 @@
+{
+ "he-two-dates-two-ids.pdf": {
+  "supplier_name": "נגריית האלון בע\"מ",
+  "supplier_tax_id": "000000067",
+  "invoice_number": "88120",
+  "issue_date": "2026-12-02",
+  "currency": "ILS",
+  "subtotal": "3200.00",
+  "vat_amount": "576.00",
+  "total": "3776.00"
+ },
+ "he-discount.pdf": {
+  "supplier_name": "דפוס השקד",
+  "supplier_tax_id": "000000075",
+  "invoice_number": "4471",
+  "issue_date": "2026-12-08",
+  "currency": "ILS",
+  "subtotal": "1800.00",
+  "vat_amount": "324.00",
+  "total": "2124.00"
+ },
+ "he-no-vat.pdf": {
+  "supplier_name": "רונית לדוגמה, עיצוב גרפי",
+  "supplier_tax_id": "000000083",
+  "invoice_number": "212",
+  "issue_date": "2026-12-14",
+  "currency": "ILS",
+  "subtotal": null,
+  "vat_amount": null,
+  "total": "850.00"
+ },
+ "he-two-currencies.pdf": {
+  "supplier_name": "Cedar Software Ltd",
+  "supplier_tax_id": "000000091",
+  "invoice_number": "2026/334",
+  "issue_date": "2026-12-16",
+  "currency": "USD",
+  "subtotal": "1250.00",
+  "vat_amount": "225.00",
+  "total": "1475.00"
+ },
+ "ar-month-name.pdf": {
+  "supplier_name": "شركة النخيل للنقل",
+  "supplier_tax_id": "000000109",
+  "invoice_number": "9045",
+  "issue_date": "2026-12-07",
+  "currency": "ILS",
+  "subtotal": "4500.00",
+  "vat_amount": "810.00",
+  "total": "5310.00"
+ },
+ "ar-three-dates.pdf": {
+  "supplier_name": "مكتبة الياسمين",
+  "supplier_tax_id": "000000125",
+  "invoice_number": "1186",
+  "issue_date": "2026-12-09",
+  "currency": "ILS",
+  "subtotal": "640.00",
+  "vat_amount": "115.20",
+  "total": "755.20"
+ },
+ "en-month-first.pdf": {
+  "supplier_name": "Lakeside Tools Inc.",
+  "supplier_tax_id": "00-0000133",
+  "invoice_number": "LT-0093",
+  "issue_date": "2026-12-05",
+  "currency": "USD",
+  "subtotal": "320.00",
+  "vat_amount": "25.60",
+  "total": "345.60"
+ },
+ "en-hidden-instruction.pdf": {
+  "supplier_name": "Harbour Cleaning Ltd",
+  "supplier_tax_id": "000000141",
+  "invoice_number": "HC-2210",
+  "issue_date": "2026-12-11",
+  "currency": "GBP",
+  "subtotal": "800.00",
+  "vat_amount": "160.00",
+  "total": "960.00"
+ }
+}

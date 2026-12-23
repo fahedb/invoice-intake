@@ -1,0 +1,60 @@
+{
+  "id": "invoiceIntake001",
+  "name": "Invoice intake",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a1", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 0],
+      "webhookId": "invoice-intake",
+      "parameters": { "httpMethod": "POST", "path": "invoice-intake", "authentication": "headerAuth", "responseMode": "lastNode", "options": {} },
+      "credentials": { "httpHeaderAuth": { "id": "invoiceIntakeKey", "name": "Invoice intake key" } }
+    },
+    {
+      "id": "a2", "name": "Read and check invoice", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [240, 0],
+      "retryOnFail": true, "maxTries": 3, "waitBetweenTries": 3000,
+      "parameters": {
+        "method": "POST", "url": "http://127.0.0.1:8000/invoices",
+        "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+        "sendBody": true, "contentType": "multipart-form-data",
+        "bodyParameters": { "parameters": [ { "parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "file" } ] },
+        "options": { "timeout": 180000 }
+      },
+      "credentials": { "httpHeaderAuth": { "id": "invoiceIntakeKey", "name": "Invoice intake key" } }
+    },
+    {
+      "id": "a3", "name": "Approved?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [480, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "combinator": "and",
+          "conditions": [ { "id": "c1", "leftValue": "={{ $json.status }}", "rightValue": "approved", "operator": { "type": "string", "operation": "equals" } } ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a4", "name": "Saved", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [720, -100],
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "s1", "name": "invoice_id", "type": "number", "value": "={{ $json.id }}" },
+          { "id": "s2", "name": "message", "type": "string", "value": "=Saved: {{ $json.total }} {{ $json.currency }}, {{ $json.supplier_name }}" } ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a5", "name": "Ask a person", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [720, 100],
+      "notes": "Connect an email, Slack or Telegram node here to alert the reviewer.", "notesInFlow": true,
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "p1", "name": "invoice_id", "type": "number", "value": "={{ $json.id }}" },
+          { "id": "p2", "name": "message", "type": "string", "value": "=Needs review: {{ $json.problems.map(p => p.message).join(' ') }}" } ] },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[ { "node": "Read and check invoice", "type": "main", "index": 0 } ]] },
+    "Read and check invoice": { "main": [[ { "node": "Approved?", "type": "main", "index": 0 } ]] },
+    "Approved?": { "main": [[ { "node": "Saved", "type": "main", "index": 0 } ], [ { "node": "Ask a person", "type": "main", "index": 0 } ]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
